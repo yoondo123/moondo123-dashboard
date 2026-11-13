@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MOONDO FC온라인 전적</title>
+  <title>WAGGU</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -1998,7 +1998,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
   <main>
     <header>
       <div>
-        <h1>MOONDO FC온라인 전적</h1>
+        <h1>WAGGU</h1>
         <p class="muted">실시간 경기와 최근 기록을 10초마다 갱신합니다.</p>
       </div>
     </header>
@@ -2021,24 +2021,27 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
     </section>
 
     <section id="dashboard" class="hidden">
-      <section id="todayChampions" class="today-champions" aria-labelledby="todayChampionsTitle" data-tab-group="home">
-        <div class="today-honors-grid"><section class="today-honor champion-honor">
-        <div class="champions-heading"><div><p id="todayChampionsDay"></p><h2 id="todayChampionsTitle">오늘의 슈퍼 챔피언스</h2></div></div>
-        <div id="todayChampionsList" class="champions-names" aria-live="polite">달성 기록을 불러오는 중입니다.</div>
-        </section><section class="today-honor rate-honor" aria-labelledby="todayRateTitle">
-          <div class="honor-heading"><div><p>오늘 50판 이상</p><h2 id="todayRateTitle">오늘의 승률왕</h2></div></div>
-          <div id="todayRateWinner" class="honor-winner" aria-live="polite">집계 중입니다.</div>
-        </section><section class="today-honor wins-honor" aria-labelledby="todayWinsTitle">
-          <div class="honor-heading"><div><p>오늘 50판 이상</p><h2 id="todayWinsTitle">오늘의 다승왕</h2></div></div>
-          <div id="todayWinsWinner" class="honor-winner" aria-live="polite">집계 중입니다.</div>
-        </section></div>
-      </section>
       <div class="topbar">
         <div>
           <h2 style="margin:0;"><a id="helloName" target="_blank" rel="noopener noreferrer"></a> 님 전적</h2>
           <p id="lastUpdated" class="muted"></p>
         </div>
       </div>
+      <details id="honorsDisclosure" data-tab-group="home">
+        <summary>오늘의 수상자 <span id="honorsRequirement"></span></summary>
+      <section id="todayChampions" class="today-champions" aria-labelledby="todayChampionsTitle" data-tab-group="home">
+        <div class="today-honors-grid"><section class="today-honor champion-honor">
+        <div class="champions-heading"><div><p id="todayChampionsDay"></p><h2 id="todayChampionsTitle">오늘의 슈퍼 챔피언스</h2></div></div>
+        <div id="todayChampionsList" class="champions-names" aria-live="polite">달성 기록을 불러오는 중입니다.</div>
+        </section><section class="today-honor rate-honor" aria-labelledby="todayRateTitle">
+          <div class="honor-heading"><div><p class="honors-minimum">오늘 참여 기준</p><h2 id="todayRateTitle">오늘의 승률왕</h2></div></div>
+          <div id="todayRateWinner" class="honor-winner" aria-live="polite">집계 중입니다.</div>
+        </section><section class="today-honor wins-honor" aria-labelledby="todayWinsTitle">
+          <div class="honor-heading"><div><p class="honors-minimum">오늘 참여 기준</p><h2 id="todayWinsTitle">오늘의 다승왕</h2></div></div>
+          <div id="todayWinsWinner" class="honor-winner" aria-live="polite">집계 중입니다.</div>
+        </section></div>
+      </section>
+      </details>
 
       <div class="dashboard-top-grid" data-tab-group="home">
         <section class="dashboard-live-block">
@@ -4097,7 +4100,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
     }
 
     function renderTodayLeaders(history, sessions, day) {
-      const awards = computeDailyAwards(history, sessions, day);
+      const awards = computeDailyAwards(history, sessions, day, todayHonorsMinimum());
       for (const [id, award, value] of [
         ['todayRateWinner', awards.rate, (awards.rate.value * 100).toFixed(1) + '%'],
         ['todayWinsWinner', awards.wins, awards.wins.value + '승'],
@@ -4106,7 +4109,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         if (!target) continue;
         target.innerHTML = award.names.length ? `<strong class="honor-value">${value}</strong><div class="honor-people">${award.names.map(name =>
           `<a href="?player=${encodeURIComponent(name)}">${escapeHtml(name)}</a>`).join('')}</div>${award.names.length > 1 ? '<small>공동 수상</small>' : ''}`
-          : '<p class="champions-empty">오늘 50판 이상 기록이 아직 없습니다.</p>';
+          : '<p class="champions-empty">현재 조건을 충족한 수상자가 없습니다.</p>';
       }
     }
 
@@ -4128,10 +4131,13 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         const [history,sessions,profiles] = results.map(result => result.status === 'fulfilled' ? result.value : []);
         if (results[0].status === 'fulfilled' && results[1].status === 'fulfilled') renderTodayLeaders(history, sessions, period.day);
         else for (const id of ['todayRateWinner','todayWinsWinner']) document.getElementById(id).textContent = '오늘의 전적을 불러오지 못했습니다.';
-        const names = dailyChampions(history, sessions, profiles, period.day);
+        const eligible = new Set(computeDailyAwards(history, sessions, period.day, todayHonorsMinimum()).people
+          .filter(p => p.matches >= todayHonorsMinimum()).map(p => p.username));
+        const names = dailyChampions(history, sessions, profiles, period.day)
+          .filter(name => todayHonorsMinimum() === 0 || eligible.has(name));
         const signature = JSON.stringify(names);
         if (target.dataset.names !== signature || target.dataset.day !== period.day) {
-          target.innerHTML = names.length ? championLinks(names) : '<p class="champions-empty">오늘 확인된 슈퍼 챔피언스가 아직 없습니다.</p>';
+          target.innerHTML = names.length ? championLinks(names) : '<p class="champions-empty">현재 조건을 충족한 수상자가 없습니다.</p>';
           target.dataset.names = signature;
           target.dataset.day = period.day;
         }
@@ -6340,7 +6346,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       start: new Date(start).toISOString(), end: new Date(end).toISOString(), next: end + dayMs };
   }
 
-  function computeDailyAwards(history, sessions, day) {
+  function computeDailyAwards(history, sessions, day, minimumMatches = 50) {
     const grouped = new Map();
     function player(name) {
       if (!grouped.has(name)) grouped.set(name, { username: name, history: emptyStats(), sessions: emptyStats(), lossesInRow: 0, maxLoss: 0 });
@@ -6377,7 +6383,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         fc: fcKnown ? wins.reduce((sum, row) => sum + fcPerWinByTier(row.tier || row.current_tier), 0) : null,
         scorerRanking, scorers: scorerRanking.slice(0, 5) };
     });
-    const players = people.filter(p => p.matches >= 50);
+    const players = people.filter(p => p.matches > 0 && p.matches >= minimumMatches);
     function winners(key) {
       const value = Math.max(0, ...players.map(p => p[key]));
       return { value, names: value > 0 ? players.filter(p => Math.abs(p[key] - value) < 1e-10).map(p => p.username).sort((a,b) => a.localeCompare(b, 'ko')) : [] };
@@ -6808,6 +6814,63 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
 #dashboard .today-champions .honor-people a,#dashboard .today-champions .champion-name span{font-size:11px!important}
 @media(prefers-reduced-motion:reduce){#dashboard .today-champions::after{animation:none!important;display:none!important}}
 </style>
+
+<style id="waggu-honors-disclosure">
+#dashboard>.topbar{padding:8px 12px!important;margin:6px 0!important;min-height:0!important}
+#dashboard>.topbar h2{font-size:16px!important;line-height:1.35!important}
+#dashboard>.topbar #lastUpdated{margin:4px 0 0!important;font-size:10px!important;line-height:1.4!important}
+#honorsDisclosure{margin:6px 0 10px;min-width:0}
+#honorsDisclosure>summary{cursor:pointer;padding:10px 12px;color:#c9d7d0;font-size:12px;min-height:24px}
+#honorsRequirement{font-size:11px;color:#a5b6ad;margin-left:8px}
+#honorsDisclosure:not([open])>#todayChampions{display:none!important}
+#honorsDisclosure>summary:focus-visible{outline:2px solid #80e6c4}
+@media(max-width:600px){
+ main>header{margin-bottom:6px!important;padding:8px!important}
+ main>header h1{font-size:22px!important;margin:0!important;letter-spacing:0!important}
+ #dashboard>.topbar{padding:8px 12px!important;margin:6px 0!important;min-height:0!important}
+ #dashboard>.topbar h2{font-size:16px!important}
+ #lastUpdated{margin:4px 0 0!important;font-size:10px!important}
+ #dashboard .today-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ #dashboard .today-overview-card{grid-column:1/-1!important}
+ #dashboard .today-grid .stat{min-width:0;padding:10px!important}
+ #dashboard .today-tier-card strong{font-size:14px!important;overflow-wrap:anywhere}
+ #dashboard .today-record-chip{min-width:0;font-size:14px!important}
+}
+</style>
+<script id="waggu-honors-time">
+function todayHonorsMinimum(now = Date.now()) {
+ const hour = new Date(now + 9 * 3600000).getUTCHours();
+ return hour < 8 ? 0 : hour < 14 ? 30 : 50;
+}
+(function(){
+ let key = '';
+ let timer;
+ function check(){
+   const now = Date.now(), shifted = new Date(now + 9 * 3600000);
+   const minimum = todayHonorsMinimum(now);
+   const nextKey = shifted.toISOString().slice(0,10) + ':' + minimum;
+   const label = minimum ? '오늘 ' + minimum + '경기 이상' : '경기 수 제한 없음';
+   document.querySelectorAll('.honors-minimum').forEach(el=>el.textContent=label);
+   document.getElementById('honorsRequirement').textContent=label;
+   if (key && key !== nextKey){
+     ++championsRequest;
+     for(const id of ['todayChampionsList','todayRateWinner','todayWinsWinner'])
+       document.getElementById(id).textContent='현재 시간대 기준으로 확인 중입니다.';
+     delete document.getElementById('todayChampionsList').dataset.names;
+     if(dashboardAccount()) void loadTodayChampions();
+   }
+   key = nextKey;
+   const h=shifted.getUTCHours(), boundary=h<8?8:h<14?14:24;
+   const next=Date.UTC(shifted.getUTCFullYear(),shifted.getUTCMonth(),shifted.getUTCDate(),boundary)-9*3600000;
+   clearTimeout(timer);
+   timer=setTimeout(check,Math.max(25,next-now+10));
+ }
+ check();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+ window.addEventListener('focus',check);
+})();
+</script>
+
 </body>
 </html>
 
