@@ -3644,6 +3644,25 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       }).join('');
     }
 
+    const openingScores = new Map();
+    function liveDisplayScores(live) {
+      const valid = v => /^\d{1,2}$/.test(String(v)) ? Number(v) : '-';
+      const left = valid(live.ingame_left_score);
+      let right = valid(live.ingame_right_score);
+      const time = /^(\d{1,3}):([0-5]\d)$/.exec(String(live.ingame_match_time || '').trim());
+      const seconds = time ? Number(time[1])*60 + Number(time[2]) : null;
+      const key = live.username;
+      const previous = openingScores.get(key);
+      if (right === 1 && (seconds === null || seconds < 120)) {
+        const confirmed = seconds !== null && previous && previous.seconds !== null &&
+          seconds >= previous.seconds && Date.now()-previous.at < 60000 &&
+          (previous.confirmed || seconds > previous.seconds);
+        openingScores.set(key,{seconds,at:Date.now(),confirmed:!!confirmed});
+        if (!confirmed) right = '-';
+      } else openingScores.delete(key);
+      return [left,right];
+    }
+
     async function loadLiveStatus() {
       if (!dashboardAccount()) return;
 
@@ -3669,8 +3688,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
 
       const live = data[0];
       renderLiveGoals(live.match_timeline);
-      const leftScore = live.ingame_left_score ?? '-';
-      const rightScore = live.ingame_right_score ?? '-';
+      const [leftScore, rightScore] = liveDisplayScores(live);
       const opponent = live.ingame_opponent_nickname || live.opponent_nickname || '상대 OCR 대기';
       const matchTime = live.ingame_match_time || '시간 OCR 대기';
 
