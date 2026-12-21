@@ -2067,6 +2067,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
               <div class="today-main-line">
                 <strong id="todayMatches">0</strong>
                 <small id="todayWinRate">승률 0.0%</small>
+                <span id="todayWinRateDelta" class="win-rate-delta neutral" aria-label="직전 경기 대비 승률 변동">±0.0%</span>
               </div>
               <div class="today-record-row" aria-label="오늘 승무패">
                 <span class="today-record-chip win"><span>승</span><b id="todayWins">0</b></span>
@@ -2890,6 +2891,54 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
 
     function winRate(stats) {
       return stats.matches ? ((stats.wins / stats.matches) * 100).toFixed(1) : '0.0';
+    }
+
+    function latestRecordedResult(rows) {
+      const uniqueRows = dedupeMatchDetails(rows || [], Infinity);
+      for (const row of uniqueRows) {
+        const result = normalizeResult(row?.result);
+        if (result === 'win' || result === 'draw' || result === 'loss') return result;
+      }
+      return '';
+    }
+
+    function winRateChangeAfterLatest(stats, latestResult) {
+      const matches = Number(stats?.matches || 0);
+      const wins = Number(stats?.wins || 0);
+      if (matches < 1 || !['win', 'draw', 'loss'].includes(latestResult)) return null;
+
+      const currentRate = (wins / matches) * 100;
+      const previousMatches = matches - 1;
+      const previousWins = Math.max(0, wins - (latestResult === 'win' ? 1 : 0));
+      const previousRate = previousMatches > 0 ? (previousWins / previousMatches) * 100 : 0;
+      return currentRate - previousRate;
+    }
+
+    function renderTodayWinRate(stats, historyRows) {
+      const rateElement = document.getElementById('todayWinRate');
+      const deltaElement = document.getElementById('todayWinRateDelta');
+      if (rateElement) rateElement.innerText = `승률 ${winRate(stats)}%`;
+      if (!deltaElement) return;
+
+      const delta = winRateChangeAfterLatest(stats, latestRecordedResult(historyRows));
+      deltaElement.classList.remove('up', 'down', 'neutral', 'hidden');
+      if (delta === null) {
+        deltaElement.classList.add('hidden');
+        deltaElement.innerText = '';
+        return;
+      }
+
+      const rounded = Math.abs(delta) < 0.05 ? 0 : delta;
+      if (rounded > 0) {
+        deltaElement.classList.add('up');
+        deltaElement.innerText = `+${rounded.toFixed(1)}%`;
+      } else if (rounded < 0) {
+        deltaElement.classList.add('down');
+        deltaElement.innerText = `${rounded.toFixed(1)}%`;
+      } else {
+        deltaElement.classList.add('neutral');
+        deltaElement.innerText = '±0.0%';
+      }
     }
 
     function profileStats(profile) {
@@ -3768,7 +3817,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       document.getElementById('todayPeakTier').innerText = `오늘 최고티어 ${displayTierName(todayPeakTierValue || meta.tier || '-')}`;
       document.getElementById('todayScore').innerText = meta.score;
       document.getElementById('todayRank').innerText = meta.rank;
-      document.getElementById('todayWinRate').innerText = `승률 ${winRate(today)}%`;
+      renderTodayWinRate(today, todayHistoryRes.data || []);
       renderTodayExtremes(todayExtremes);
 
       document.getElementById('weekMatches').innerText = week.matches;
@@ -7178,6 +7227,37 @@ function todayHonorsMinimum(now = Date.now()) {
   font-size:8px !important;
   white-space:nowrap !important;
 }
+#dashboard .today-main-line .win-rate-delta{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-width:42px !important;
+  height:20px !important;
+  margin:0 0 0 auto !important;
+  padding:0 6px !important;
+  border:1px solid transparent !important;
+  border-radius:999px !important;
+  font-size:9px !important;
+  font-weight:950 !important;
+  line-height:1 !important;
+  white-space:nowrap !important;
+}
+#dashboard .today-main-line .win-rate-delta.up{
+  color:#70f2d2 !important;
+  border-color:rgba(57,244,211,.22) !important;
+  background:rgba(57,244,211,.10) !important;
+}
+#dashboard .today-main-line .win-rate-delta.down{
+  color:#ff8794 !important;
+  border-color:rgba(226,93,104,.24) !important;
+  background:rgba(226,93,104,.10) !important;
+}
+#dashboard .today-main-line .win-rate-delta.neutral{
+  color:#aebbc1 !important;
+  border-color:rgba(255,255,255,.08) !important;
+  background:rgba(255,255,255,.04) !important;
+}
+#dashboard .today-main-line .win-rate-delta.hidden{display:none !important;}
 #dashboard .today-record-row{
   display:grid !important;
   grid-template-columns:repeat(3,minmax(0,1fr)) !important;
@@ -7562,6 +7642,7 @@ function todayHonorsMinimum(now = Date.now()) {
 }
 #dashboard .today-overview-card .today-main-line #todayMatches {font-size:34px!important;line-height:1.2!important;}
 #dashboard .today-overview-card .today-main-line #todayWinRate {font-size:12px!important;}
+#dashboard .today-overview-card .today-main-line .win-rate-delta {min-width:54px!important;height:24px!important;padding:0 8px!important;font-size:11px!important;}
 #dashboard .today-overview-card .today-record-row {gap:8px!important;padding-top:12px!important;}
 #dashboard .today-overview-card .today-record-chip {
   height:44px!important;gap:10px!important;font-size:14px!important;border-radius:6px!important;
