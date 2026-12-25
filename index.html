@@ -2084,12 +2084,12 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
             <div class="stat compact today-score-card">
               <span class="muted">현재 점수</span>
               <strong id="todayScore">0</strong>
-              <small id="todayScoreDelta" title="직전 경기 점수 변동">실시간 기준</small>
+              <span id="todayScoreDelta" class="move-placeholder" title="직전 경기 점수 변동">실시간 기준</span>
             </div>
             <div class="stat compact today-rank-card">
               <span class="muted">현재 등수</span>
               <strong id="todayRank">-</strong>
-              <small id="todayRankDelta" title="직전 경기 등수 변동">실시간 기준</small>
+              <span id="todayRankDelta" class="move-placeholder" title="직전 경기 등수 변동">실시간 기준</span>
             </div>
           </div>
         </section>
@@ -4254,7 +4254,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       function paint(id, value, label) {
         const el = document.getElementById(id);
         el.textContent = value === null ? '실시간 기준' : label;
-        el.dataset.move = value === null ? '' : value > 0 ? 'up' : value < 0 ? 'down' : 'same';
+        el.className = value === null ? 'move-placeholder' : 'win-rate-delta ' + (value > 0 ? 'up' : value < 0 ? 'down' : 'neutral');
       }
       paint('todayScoreDelta', points, (points > 0 ? '+' : points === 0 ? '±' : '') + points + '점');
       paint('todayRankDelta', rank.value, rank.label);
@@ -7242,7 +7242,7 @@ function todayHonorsMinimum(now = Date.now()) {
   font-size:8px !important;
   white-space:nowrap !important;
 }
-#dashboard .today-main-line .win-rate-delta{
+#dashboard .today-grid :is(#todayScoreDelta,#todayRankDelta,#todayWinRateDelta).win-rate-delta{
   display:inline-flex !important;
   align-items:center !important;
   justify-content:center !important;
@@ -7257,22 +7257,22 @@ function todayHonorsMinimum(now = Date.now()) {
   line-height:1 !important;
   white-space:nowrap !important;
 }
-#dashboard .today-main-line .win-rate-delta.up{
+#dashboard .today-grid :is(#todayScoreDelta,#todayRankDelta,#todayWinRateDelta).win-rate-delta.up{
   color:#70f2d2 !important;
   border-color:rgba(57,244,211,.22) !important;
   background:rgba(57,244,211,.10) !important;
 }
-#dashboard .today-main-line .win-rate-delta.down{
+#dashboard .today-grid :is(#todayScoreDelta,#todayRankDelta,#todayWinRateDelta).win-rate-delta.down{
   color:#ff8794 !important;
   border-color:rgba(226,93,104,.24) !important;
   background:rgba(226,93,104,.10) !important;
 }
-#dashboard .today-main-line .win-rate-delta.neutral{
+#dashboard .today-grid :is(#todayScoreDelta,#todayRankDelta,#todayWinRateDelta).win-rate-delta.neutral{
   color:#aebbc1 !important;
   border-color:rgba(255,255,255,.08) !important;
   background:rgba(255,255,255,.04) !important;
 }
-#dashboard .today-main-line .win-rate-delta.hidden{display:none !important;}
+#dashboard .today-grid #todayWinRateDelta.win-rate-delta.hidden{display:none !important;}
 #dashboard .today-record-row{
   display:grid !important;
   grid-template-columns:repeat(3,minmax(0,1fr)) !important;
@@ -7327,18 +7327,10 @@ function todayHonorsMinimum(now = Date.now()) {
 #dashboard .today-peak-hidden{display:none !important;}
 #dashboard .today-score-card,
 #dashboard .today-rank-card{justify-content:center !important;}
-#dashboard .stat small[data-move]:not([data-move=""]){
-  align-self:flex-start;width:fit-content;max-width:100%;box-sizing:border-box;
-  padding:2px 6px;border:1px solid currentColor;border-radius:12px;
-  font-size:11px!important;line-height:1.15!important;font-weight:800;
+#dashboard .today-grid .stat :is(#todayScoreDelta,#todayRankDelta).win-rate-delta{
+  margin:4px 0 0!important;align-self:flex-start;width:fit-content;
 }
-#dashboard :is(#todayScoreDelta,#todayRankDelta):is([data-move="up"],[data-move="down"]){
-  font-size:14px!important;font-weight:900!important;
-  -webkit-text-fill-color:currentColor!important;opacity:1!important;
-}
-#dashboard :is(#todayScoreDelta,#todayRankDelta)[data-move="up"]{color:#42ff69!important;background:#092810;}
-#dashboard :is(#todayScoreDelta,#todayRankDelta)[data-move="down"]{color:#ff5252!important;background:#300a0a;}
-#dashboard .stat small[data-move="same"]{color:#b5c4d4!important;background:#20252c;}
+#dashboard .today-grid .move-placeholder{margin-top:4px;color:#8fa1ab;font-size:8.5px;font-weight:800;}
 #dashboard .today-score-card #todayScore,
 #dashboard .today-rank-card #todayRank{font-size:22px !important;}
 
@@ -7669,7 +7661,7 @@ function todayHonorsMinimum(now = Date.now()) {
 }
 #dashboard .today-overview-card .today-main-line #todayMatches {font-size:34px!important;line-height:1.2!important;}
 #dashboard .today-overview-card .today-main-line #todayWinRate {font-size:12px!important;}
-#dashboard .today-overview-card .today-main-line .win-rate-delta {min-width:54px!important;height:24px!important;padding:0 8px!important;font-size:11px!important;}
+#dashboard .today-grid :is(#todayScoreDelta,#todayRankDelta,#todayWinRateDelta).win-rate-delta {min-width:54px!important;height:24px!important;padding:0 8px!important;font-size:11px!important;}
 #dashboard .today-overview-card .today-record-row {gap:8px!important;padding-top:12px!important;}
 #dashboard .today-overview-card .today-record-chip {
   height:44px!important;gap:10px!important;font-size:14px!important;border-radius:6px!important;
