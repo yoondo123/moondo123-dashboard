@@ -1834,6 +1834,26 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
 .remote-control-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 .remote-control-actions button { width: 100%; min-width: 0; height: 36px !important; min-height: 36px !important; padding: 0 8px !important; border-radius: 11px !important; font-size: 12px !important; box-shadow: none !important; }
 #remoteCommandStatus { min-height: 16px; margin: 8px 0 0; font-size: 11px; font-weight: 800; }
+#remote59{border-top:1px solid #30403c;margin-top:8px;font-size:13px;color:#eaf5f4}
+#remote59 summary{cursor:pointer;padding:14px 0;font-weight:850;color:#75edd4}
+#remote59 [hidden]{display:none!important}
+#remote59 .rline,#remote59 label{display:flex;align-items:center;gap:7px;min-width:0}
+#remote59 label{justify-content:space-between;min-height:40px;margin:0;font-weight:650}
+#remote59 :is(input,select,button){min-width:0;min-height:34px;height:34px;padding:4px 8px;margin:0;border-radius:7px;font:inherit}
+#remote59 :is(input,select){background:#101719;border:1px solid #384546;color:#fff;color-scheme:dark;width:auto}
+#remote59 input[type=number]{width:76px}
+#remote59 input[type=checkbox]{width:19px;height:19px;min-height:19px;accent-color:#65e3be}
+#remote59 button{width:auto;white-space:nowrap;cursor:pointer}
+#remote59 button:disabled{opacity:.55}
+#remote59 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px 24px;margin:12px 0}
+#remote59 fieldset{border:0;padding:0;min-width:0;margin:0}
+#remote59 legend{color:#74e9ca;padding:8px 0;border-bottom:1px solid #314040;width:100%;font-weight:850}
+#remote59 .rline>*{flex:1}
+#remote59 .rline{margin:6px 0}
+#remote59 .rline button{flex:0 0 auto}
+#remote59 .rline input[type=number]{width:52px;flex:0 0 52px}
+#remote59 output{display:block;padding:6px 0;color:#ffc976}
+#remote59 #rApply{width:100%;background:#73e5c4;color:#09251d;font-weight:850;height:40px}
 @media (max-width: 640px) {
   .remote-control-panel { padding: 11px !important; }
   .remote-control-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -2400,164 +2420,38 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         }
       </style>
 
-      <h2 data-search-section>전적 검색</h2>
-      <div class="panel search-record-panel" data-search-section>
-        <div class="search-record-row">
-          <input id="playerSearchInput" placeholder="닉네임 입력" onkeydown="if(event.key === 'Enter') searchPlayerRecord();">
-          <button type="button" onclick="searchPlayerRecord()">검색</button>
-        </div>
-        <form id="periodSearchForm" class="period-search-row">
-          <label>시작일<input type="date" id="periodStart" required aria-label="조회 시작일"></label>
-          <label>종료일<input type="date" id="periodEnd" required aria-label="조회 종료일"></label>
-          <button type="submit" id="periodSearchButton">기간 조회</button>
-        </form>
-        <p id="periodSearchStatus" class="muted" role="status" aria-live="polite"></p>
-        <section id="periodSearchResult" hidden aria-label="기간 전적">
-          <h3 id="periodSearchTitle"></h3>
-          <div class="period-search-stats" id="periodSearchStats"></div>
-          <p id="periodFcNote" class="muted"></p>
-          <h3>챔피언스 승급 기록</h3>
-          <ul id="periodPromotionList" class="muted" style="padding-left:20px;font-size:13px;line-height:1.8;overflow-wrap:anywhere"></ul>
-        </section>
-        <p id="playerSearchMessage" class="muted search-record-message"></p>
 
-
-
-        <div id="playerSearchResult" class="hidden">
-          <div class="search-record-title">
-            <strong id="searchedPlayerName">-</strong>
-            <span id="searchedPlayerMeta" class="muted">검색 결과</span>
-          </div>
-
-          <div class="today-grid search-today-grid">
-            <div class="stat compact">
-              <span class="muted">오늘 경기수</span>
-              <strong id="searchTodayMatches">0</strong>
-              <small id="searchTodayWinRate">승률 0.0%</small>
-            </div>
-            <div class="stat compact">
-              <span class="muted">승</span>
-              <strong id="searchTodayWins">0</strong>
-              <small>오늘 승리</small>
-            </div>
-            <div class="stat compact">
-              <span class="muted">무</span>
-              <strong id="searchTodayDraws">0</strong>
-              <small>오늘 무승부</small>
-            </div>
-            <div class="stat compact">
-              <span class="muted">패</span>
-              <strong id="searchTodayLosses">0</strong>
-              <small>오늘 패배</small>
-            </div>
-            <div class="stat compact">
-              <span class="muted">FC 채굴량</span>
-              <strong id="searchTodayFc">0</strong>
-              <small id="searchTodayFcMeta">오늘 채굴 FC</small>
-            </div>
-            <div class="stat compact">
-              <span class="muted">현재 티어</span>
-              <strong id="searchCurrentTier">-</strong>
-              <small>실시간 기준</small>
-            </div>
-            <div class="stat compact">
-              <span class="muted">현재 점수</span>
-              <strong id="searchCurrentScore">0</strong>
-              <small>실시간 기준</small>
-            </div>
-            <div class="stat compact">
-              <span class="muted">현재 등수</span>
-              <strong id="searchCurrentRank">-</strong>
-              <small>실시간 기준</small>
-            </div>
-          </div>
-
-          <div class="today-extremes search-today-extremes">
-            <section class="today-extreme-card high" aria-labelledby="searchTodayHighTitle">
-              <div class="today-extreme-title" id="searchTodayHighTitle">오늘 최고</div>
-              <div class="today-extreme-values">
-                <div class="today-extreme-value">
-                  <span>최고 티어</span>
-                  <strong id="searchTodayHighestTier">-</strong>
-                </div>
-                <div class="today-extreme-value">
-                  <span>최고 점수</span>
-                  <strong id="searchTodayHighestScore">-</strong>
-                </div>
-                <div class="today-extreme-value">
-                  <span>최고 등수</span>
-                  <strong id="searchTodayHighestRank">-</strong>
-                </div>
-                <div class="today-extreme-value">
-                  <span>최대 연승</span>
-                  <strong id="searchTodayHighestWinStreak">-</strong>
-                </div>
-              </div>
-            </section>
-            <section class="today-extreme-card low" aria-labelledby="searchTodayLowTitle">
-              <div class="today-extreme-title" id="searchTodayLowTitle">오늘 최저</div>
-              <div class="today-extreme-values">
-                <div class="today-extreme-value">
-                  <span>최저 등급</span>
-                  <strong id="searchTodayLowestTier">-</strong>
-                </div>
-                <div class="today-extreme-value">
-                  <span>최저 점수</span>
-                  <strong id="searchTodayLowestScore">-</strong>
-                </div>
-                <div class="today-extreme-value">
-                  <span>최저 등수</span>
-                  <strong id="searchTodayLowestRank">-</strong>
-                </div>
-                <div class="today-extreme-value">
-                  <span>최대 연패</span>
-                  <strong id="searchTodayLowestLossStreak">-</strong>
-                </div>
-              </div>
-            </section>
-          </div>
-
-          <div class="form-strip search-form-strip">
-            <div class="form-head">
-              <span class="form-title">최근 20판 흐름</span>
-              <span class="form-summary" id="searchFormSummary">기록 대기</span>
-            </div>
-            <div class="form-dots" id="searchFormDots"></div>
-          </div>
-
-          <div class="search-match-detail-block">
-            <h3>최근 10경기 상세</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>시간</th>
-                    <th>상대</th>
-                    <th>결과</th>
-                    <th>점수변동</th>
-                    <th>스코어 (나 : 상대)</th>
-                    <th>우리 팀 득점</th>
-                  </tr>
-                </thead>
-                <tbody id="searchRecentMatchDetailList"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel remote-control-panel" id="remoteControlPanel" data-tab-group="always">
+      <div class="panel remote-control-panel moondo-section-hidden" id="remoteControlPanel" data-tab-group="remote">
         <div class="remote-control-head">
           <h2>웹 원격</h2>
           <span class="muted" id="remoteCommandUser">-</span>
         </div>
-        <div class="remote-control-actions">
+        <div class="remote-control-actions" id="rActions" hidden>
           <button type="button" onclick="sendRemoteCommand('start')">시작</button>
           <button type="button" onclick="sendRemoteCommand('stop')">정지</button>
           <button type="button" onclick="sendRemoteCommand('stop_after')">경기 후 종료</button>
           <button type="button" onclick="sendRemoteCommand('screenshot')">스크린샷</button>
         </div>
         <p id="remoteCommandStatus" class="muted"></p>
+        <div id="remote59">
+          <h3>일반 모드 실시간 설정</h3>
+          <form id="rAuth">
+            <input id="rPass" type="password" autocomplete="current-password" placeholder="대시보드 비밀번호" aria-label="본인 비밀번호" required>
+            <input id="rCode" type="password" autocomplete="off" placeholder="PC 웹 버튼에서 발급한 연결 코드" maxlength="32" aria-label="PC 연결 코드">
+            <button id="rConnect" type="submit">내 PC 연결</button>
+          </form>
+          <button id="rDisconnect" type="button" hidden>연결 해제</button>
+          <div id="rState" role="status"></div>
+          <form id="rEditor" hidden>
+            <div class="rline">
+              <button type="button" id="rPause">일시정지</button>
+              <button type="button" id="rRefresh">다시 불러오기</button>
+            </div>
+            <div class="rgrid" id="rFields"></div>
+            <button id="rApply" type="submit">변경 사항 적용</button>
+          </form>
+          <output id="rMsg" aria-live="polite"></output>
+        </div>
       </div>
 
       <div class="footer-actions">
@@ -3372,119 +3266,124 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       }).join('');
     }
 
-    const REMOTE_COMMAND_LABELS = {
-      start: '시작',
-      stop: '정지',
-      stop_after: '경기 후 종료',
-      screenshot: '스크린샷'
-    };
-    const REMOTE_COMMAND_DEDUP_MS = 8000;
-    let remoteCommandSending = false;
-    let remoteCommandLastKey = '';
-    let remoteCommandLastAt = 0;
-
-    function setRemoteCommandButtonsDisabled(disabled) {
-      document.querySelectorAll('#remoteControlPanel button').forEach(button => {
-        button.disabled = disabled;
-      });
-    }
-
-    async function sendRemoteCommand(command) {
-      if (viewedUser) return;
-      const status = document.getElementById('remoteCommandStatus');
-      if (status) {
-        status.className = 'muted';
-        status.innerText = '';
+    const remote59 = (() => {
+      const el=id=>document.getElementById('r'+id);
+      const msg=t=>el('Msg').textContent=t;
+      const groups=[
+        ['목표 · 주차',['goal_mode','점수 목표'],['target_number','목표 점수',1,99999],['rank_parking','등수 목표'],['target_rank','목표 등수',1,99999],['guard','200등 주차']],
+        ['경기 설정',['team_press','스마트 F2 압박'],['team_press_interval','간격 (초)',1,600],['cheer_mode','격앙'],['club_mode','기부'],['discord_notify','알림'],['auto_restart','자동 재시작']],
+        ['GK 교체',['gk','자동 교체'],['g0','시작 (분)',0,120],['g1','종료 (분)',0,120],['g2','후보 순번',1,4]],
+        ['점검 전 종료',['shutdown_mode','경기 후 종료 예약'],['end','한국 시간','date']],
+        ['긴급 전술',['emergency_tactics_enabled','긴급 전술 사용'],['emergency_trigger_points','점수 차이',1,5],['emergency_tactics_number','긴급 전술 번호',1,5],['emergency_revert_on_win','리드 시 복귀'],['emergency_revert_on_draw','동점 시 복귀'],['emergency_return_tactics','복귀 전술 번호',1,5]],
+        ['전술 프리셋',['tactics_mode','전술 모드']]
+      ];
+      let auth=null, base=null, pending=null, timer, paused=false, last='', busy=false;
+      function own(){return currentUser?.username && !viewedUser}
+      async function rpc(op,body={},identity=auth){
+        if(!identity || !own() || currentUser.username!==identity.username)throw Error('본인 계정만 사용 가능합니다');
+        const {data,error}=await supabaseClient.rpc('waggu59',{op,body,...identity});
+        if(error)throw Error(error.message);
+        return data;
       }
-      if (!currentUser?.username) {
-        if (status) {
-          status.className = 'bad';
-          status.innerText = '로그인 후 원격 명령을 보낼 수 있습니다.';
+      function clear(){
+        const old=auth;
+        auth=base=pending=null;clearInterval(timer);
+        if(old) supabaseClient.rpc('waggu59',{op:'logout',body:{},...old}).then(()=>{},()=>{});
+        el('Editor').hidden=el('Actions').hidden=el('Disconnect').hidden=true;
+        el('Fields').replaceChildren();el('Auth').reset();el('Auth').hidden=false;
+        el('State').textContent='';msg('');
+      }
+      document.addEventListener('waggu:account-change',clear);
+      window.addEventListener('pagehide',clear);
+      el('Disconnect').onclick=clear;
+      function preset(p={trigger_minute:75,condition:'always',tactics_number:5}){
+        const line=document.createElement('div');line.className='rline';
+        line.innerHTML='<input type="number" aria-label="경기 분" min="1" max="120" required><select aria-label="조건"><option value="always">항상</option><option value="losing">지고 있을 때</option><option value="winning">이기고 있을 때</option></select><input aria-label="전술 번호" type="number" min="1" max="5" required><button type="button" aria-label="프리셋 삭제">×</button>';
+        const [m,c,k,x]=line.children;m.value=p.trigger_minute;c.value=p.condition;k.value=p.tactics_number;x.onclick=()=>line.remove();
+        el('Rows').append(line);
+      }
+      function draw(d){
+        base=d;
+        el('Fields').innerHTML=groups.map(([title,...items])=>'<fieldset><legend>'+title+'</legend>'+items.map(([key,label,lo,hi])=>
+          '<label>'+label+'<input name="'+key+'" '+(hi?'type="number" min="'+lo+'" max="'+hi+'"':lo?'type="datetime-local"':'type="checkbox"')+'></label>').join('')+'</fieldset>').join('');
+        for(const input of el('Fields').querySelectorAll('input')){
+          const k=input.name;
+          if(input.type==='checkbox')input.checked=d[k];
+          else input.value=/^g[012]$/.test(k)?d.gk_opts[+k[1]]:d[k];
         }
-        return;
+        el('Fields').lastChild.insertAdjacentHTML('beforeend','<small>경기 분 · 조건 · 전술 번호</small><div id="rRows"></div><button type="button" id="rAdd">+ 프리셋 추가</button>');
+        el('Add').onclick=()=>preset();d.presets.forEach(preset);
+        last=JSON.stringify(read());
       }
-
-      const label = REMOTE_COMMAND_LABELS[command] || command;
-      const now = Date.now();
-      const dedupKey = `${currentUser.username}:${command}`;
-      if (
-        remoteCommandSending ||
-        (remoteCommandLastKey === dedupKey && now - remoteCommandLastAt < REMOTE_COMMAND_DEDUP_MS)
-      ) {
-        if (status) status.innerText = `${label} 명령은 이미 전송 중입니다.`;
-        return;
-      }
-
-      remoteCommandSending = true;
-      remoteCommandLastKey = dedupKey;
-      remoteCommandLastAt = now;
-      setRemoteCommandButtonsDisabled(true);
-      if (status) status.innerText = `${label} 명령 전송 중...`;
-
-      try {
-        const clientRequestId = `${dedupKey}:${now}`;
-        const payload = {
-          source: 'dashboard',
-          requested_at: new Date().toISOString(),
-          button_command: command,
-          client_request_id: clientRequestId
-        };
-        const commandRow = {
-          user_id: currentUser.id || null,
-          username: currentUser.username,
-          command,
-          status: 'pending',
-          payload,
-          client_request_id: clientRequestId
-        };
-
-        const { data: insertedCommand, error } = await supabaseClient
-          .from('remote_commands')
-          .insert(commandRow)
-          .select()
-          .single();
-        if (error) throw error;
-
-        const remoteChannel = supabaseClient.channel(`waggu-remote:${currentUser.username}`);
-        await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(new Error('Realtime 연결 시간 초과')), 8000);
-          remoteChannel.subscribe(async channelStatus => {
-            if (channelStatus === 'SUBSCRIBED') {
-              try {
-                await remoteChannel.send({
-                  type: 'broadcast',
-                  event: 'remote_command',
-                  payload: { record: insertedCommand }
-                });
-                clearTimeout(timer);
-                resolve();
-              } catch (sendError) {
-                clearTimeout(timer);
-                reject(sendError);
-              }
-            } else if (channelStatus === 'CHANNEL_ERROR' || channelStatus === 'TIMED_OUT') {
-              clearTimeout(timer);
-              reject(new Error(`Realtime 전송 실패: ${channelStatus}`));
-            }
-          });
-        }).finally(() => supabaseClient.removeChannel(remoteChannel));
-
-        if (status) {
-          status.className = 'ok';
-          status.innerText = `${label} 명령을 전송했습니다.`;
+      function read(){
+        const d={gk_opts:[]};
+        for(const input of el('Fields').querySelectorAll('input[name]')){
+          const k=input.name;
+          if(/^g[012]$/.test(k))d.gk_opts.push(Number(input.value));
+          else d[k]=input.type==='checkbox'?input.checked:k.startsWith('emergency_')?Number(input.value):input.value;
         }
-      } catch (error) {
-        remoteCommandLastKey = '';
-        remoteCommandLastAt = 0;
-        if (status) {
-          status.className = 'bad';
-          status.innerText = `명령 전송 실패: ${error.message}`;
-        }
-      } finally {
-        remoteCommandSending = false;
-        setTimeout(() => setRemoteCommandButtonsDisabled(false), 700);
+        d.presets=Array.from(el('Rows').children,line=>{
+          const [m,c,k]=line.children;
+          return {trigger_minute:+m.value,condition:c.value,tactics_number:+k.value};
+        });
+        return d;
       }
-    }
+      async function poll(force=false){
+        if(!auth || busy)return;
+        const id=auth;busy=true;
+        try{
+          const {snapshot:s,online,ack}=await rpc('read');
+          if(auth!==id)return;
+          const ready=online && s && !s.league;
+          el('State').textContent=!online?'PC 오프라인':!s?'PC 응답 대기':s.league?'리그 모드 · 원격 설정 불가':!s.running?'일반 모드 · 정지':s.paused?'일반 모드 · 일시정지':'일반 모드 · 실행 중';
+          el('Actions').hidden=el('Editor').hidden=!ready;
+          if(pending && ack?.id===pending.id){
+            msg(ack.message||'적용 실패');force=ack.ok;pending=null;
+          }else if(pending && Date.now()-pending.time>30000){
+            pending=null;msg('응답 지연 · 다시 불러와 확인하세요');
+          }
+          if(!ready)return;
+          paused=s.paused;el('Pause').textContent=paused?'재개':'일시정지';
+          if(force || !base || (!pending && JSON.stringify(read())===last && JSON.stringify(base)!==JSON.stringify(s.settings)))draw(s.settings);
+          lock(!!pending);
+          el('Pause').disabled=!!pending || !s.running;
+        }catch(e){if(auth===id){clear();msg(e.message)}}
+        finally{busy=false}
+      }
+      function lock(v){
+        document.querySelectorAll('#rEditor button,#rEditor fieldset,#rActions button').forEach(e=>e.disabled=v);
+      }
+      async function send(action,changes={}){
+        if(!auth||!base||pending||el('Editor').hidden)return;
+        const id=crypto.randomUUID();
+        pending={id,time:Date.now()};lock(true);msg('PC 응답 대기 중…');
+        try{await rpc('push',{id,action,base,changes})}
+        catch(e){if(pending?.id===id){pending=null;lock(false);msg(e.message)}}
+      }
+      el('Auth').onsubmit=async e=>{
+        e.preventDefault();if(!own())return;
+        const username=currentUser.username, secret=el('Code').value.trim();
+        const session=crypto.randomUUID().replaceAll('-','');
+        el('Connect').disabled=true;msg('본인 확인 중…');
+        try{
+          await rpc('login',{session,password:el('Pass').value.trim()},{secret,username});
+          if(!own()||currentUser.username!==username)return;
+          auth={username,secret:session};el('Auth').hidden=true;el('Disconnect').hidden=false;
+          msg('');timer=setInterval(()=>{if(!document.hidden&&document.querySelector('[data-tab="remote"].active'))poll()},3000);await poll(true);
+        }catch(err){msg(err.message)}
+        finally{el('Auth').reset();el('Connect').disabled=false}
+      };
+      el('Editor').onsubmit=e=>{
+        e.preventDefault();
+        const d=read(),changes={},initial=JSON.parse(last);
+        for(const k in d)if(JSON.stringify(d[k])!==JSON.stringify(initial[k]))changes[k]=d[k];
+        if(Object.keys(changes).length)send('save',changes);else msg('변경된 항목이 없습니다.');
+      };
+      el('Refresh').onclick=()=>poll(true);
+      el('Pause').onclick=()=>send(paused?'resume':'pause');
+      return {send};
+    })();
+    function sendRemoteCommand(command){remote59.send(command==='stop_after'?'after':command);}
 
     function setLoginState() {
       const loggedIn = !!dashboardAccount();
@@ -5013,7 +4912,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
     const mobileNote = dashboard.querySelector('.mobile-note');
     setGroup(mobileNote, 'stats');
 
-    setGroup(document.getElementById('remoteControlPanel'), 'always');
+    setGroup(document.getElementById('remoteControlPanel'), 'remote');
     dashboard.querySelectorAll(':scope > .footer-actions').forEach(el => setGroup(el, 'always'));
 
     function applyTab(tabName) {
@@ -5605,23 +5504,29 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
   }
 
   ready(function () {
-    renderSearchForm([]);
 
     const dashboard = document.getElementById('dashboard');
     const tabs = document.getElementById('moondoTabs');
     if (!dashboard || !tabs) return;
 
-    if (!tabs.querySelector('[data-tab="search"]')) {
-      tabs.insertAdjacentHTML('beforeend', '<button type="button" class="moondo-tab" data-tab="search">전적 검색</button>');
+    tabs.after(document.getElementById('remoteControlPanel'));
+
+    function syncRemoteTab() {
+      const own = Boolean(currentUser?.username && !viewedUser);
+      const remote = tabs.querySelector('[data-tab="remote"]');
+      if (own && !remote) tabs.insertAdjacentHTML('beforeend','<button type="button" class="moondo-tab" data-tab="remote">원격</button>');
+      if (!own) {
+        if (remote?.classList.contains('active')) applyTab('home');
+        remote?.remove();
+      }
+      tabs.classList.toggle('has-remote',own);
     }
-
-    dashboard.querySelectorAll('[data-search-section]').forEach(el => {
-      el.dataset.tabGroup = 'search';
-    });
-
-    const buttons = Array.from(tabs.querySelectorAll('.moondo-tab'));
+    document.addEventListener('waggu:account-change',syncRemoteTab);
+    syncRemoteTab();
 
     function applyTab(tabName) {
+      if(tabName==='remote' && (!currentUser?.username || viewedUser)) tabName='home';
+      const buttons = Array.from(tabs.querySelectorAll('.moondo-tab'));
       dashboard.querySelectorAll('[data-tab-group]').forEach(el => {
         const group = el.dataset.tabGroup;
         const show = group === 'always' || group === tabName;
@@ -5639,7 +5544,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
     };
 
     const saved = localStorage.getItem('moondoActiveTab');
-    applyTab(['home', 'stats', 'search'].includes(saved) ? saved : 'home');
+    applyTab(saved === 'stats' ? 'stats' : 'home');
   });
 })();
 </script>
@@ -5647,7 +5552,12 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
 
 
 <style id="moondo-search-final-user-request">
-/*전적검색까지 한 줄 탭으로 고정*/
+#dashboard #moondoTabs:not(.has-remote){grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+#dashboard #remoteControlPanel[hidden],#dashboard #rActions[hidden],#dashboard #remoteControlPanel.moondo-section-hidden{display:none!important}
+#remote59 #rAuth{display:grid;gap:8px;max-width:410px}
+#remote59 #rAuth input{width:100%;box-sizing:border-box}
+#remote59 #rState{margin:10px 0;color:#72e2bf}
+/* 본인 대시보드의 세 탭 */
 .moondo-tabs,
 #moondoTabs { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; border-radius: 999px !important; }
 .moondo-tab { width: 100% !important; min-width: 0 !important; white-space: nowrap !important; }
