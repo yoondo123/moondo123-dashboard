@@ -2435,12 +2435,6 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         <p id="remoteCommandStatus" class="muted"></p>
         <div id="remote59">
           <h3>일반 모드 실시간 설정</h3>
-          <form id="rAuth">
-            <input id="rPass" type="password" autocomplete="current-password" placeholder="대시보드 비밀번호" aria-label="본인 비밀번호" required>
-            <input id="rCode" type="password" autocomplete="off" placeholder="PC 웹 버튼에서 발급한 연결 코드" maxlength="32" aria-label="PC 연결 코드">
-            <button id="rConnect" type="submit">내 PC 연결</button>
-          </form>
-          <button id="rDisconnect" type="button" hidden>연결 해제</button>
           <div id="rState" role="status"></div>
           <form id="rEditor" hidden>
             <div class="rline">
@@ -3281,21 +3275,34 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       function own(){return currentUser?.username && !viewedUser}
       async function rpc(op,body={},identity=auth){
         if(!identity || !own() || currentUser.username!==identity.username)throw Error('본인 계정만 사용 가능합니다');
-        const {data,error}=await supabaseClient.rpc('waggu59',{op,body,...identity});
+        const {data,error}=await supabaseClient.rpc('waggu60',{op,body,...identity});
         if(error)throw Error(error.message);
         return data;
       }
       function clear(){
-        const old=auth;
         auth=base=pending=null;clearInterval(timer);
-        if(old) supabaseClient.rpc('waggu59',{op:'logout',body:{},...old}).then(()=>{},()=>{});
-        el('Editor').hidden=el('Actions').hidden=el('Disconnect').hidden=true;
-        el('Fields').replaceChildren();el('Auth').reset();el('Auth').hidden=false;
-        el('State').textContent='';msg('');
+        el('Editor').hidden=el('Actions').hidden=true;
+        el('Fields').replaceChildren();el('State').textContent='';msg('');
       }
-      document.addEventListener('waggu:account-change',clear);
-      window.addEventListener('pagehide',clear);
-      el('Disconnect').onclick=clear;
+      function connect(){
+        clear();
+        if(!own())return;
+        const secret=localStorage.getItem('waggu60:'+currentUser.username);
+        if(!secret){msg('최초 한 번 대시보드에서 로그아웃 후 다시 로그인하세요.');return}
+        auth={username:currentUser.username,secret};
+        timer=setInterval(()=>{if(!document.hidden&&document.querySelector('[data-tab="remote"].active'))poll()},3000);
+        if(document.querySelector('[data-tab="remote"].active'))poll();
+      }
+      function logoutRemote(){
+        if(!currentUser)return;
+        const username=currentUser.username,secret=localStorage.getItem('waggu60:'+username);
+        localStorage.removeItem('waggu60:'+username);
+        if(secret)supabaseClient.rpc('waggu60',{op:'logout',username,secret,body:{}}).then(()=>{},()=>{});
+        clear();
+      }
+      document.addEventListener('waggu:account-change',connect);
+      document.addEventListener('click',e=>{if(e.target.closest('[data-tab="remote"]') && own()) auth?poll():connect()});
+      window.addEventListener('storage',e=>{if(e.key==='moondo_user')location.reload()});
       function preset(p={trigger_minute:75,condition:'always',tactics_number:5}){
         const line=document.createElement('div');line.className='rline';
         line.innerHTML='<input type="number" aria-label="경기 분" min="1" max="120" required><select aria-label="조건"><option value="always">항상</option><option value="losing">지고 있을 때</option><option value="winning">이기고 있을 때</option></select><input aria-label="전술 번호" type="number" min="1" max="5" required><button type="button" aria-label="프리셋 삭제">×</button>';
@@ -3342,7 +3349,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
           }else if(pending && Date.now()-pending.time>30000){
             pending=null;msg('응답 지연 · 다시 불러와 확인하세요');
           }
-          if(!ready)return;
+          if(!ready){base=null;el('Fields').replaceChildren();return}
           paused=s.paused;el('Pause').textContent=paused?'재개':'일시정지';
           if(force || !base || (!pending && JSON.stringify(read())===last && JSON.stringify(base)!==JSON.stringify(s.settings)))draw(s.settings);
           lock(!!pending);
@@ -3360,19 +3367,6 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         try{await rpc('push',{id,action,base,changes})}
         catch(e){if(pending?.id===id){pending=null;lock(false);msg(e.message)}}
       }
-      el('Auth').onsubmit=async e=>{
-        e.preventDefault();if(!own())return;
-        const username=currentUser.username, secret=el('Code').value.trim();
-        const session=crypto.randomUUID().replaceAll('-','');
-        el('Connect').disabled=true;msg('본인 확인 중…');
-        try{
-          await rpc('login',{session,password:el('Pass').value.trim()},{secret,username});
-          if(!own()||currentUser.username!==username)return;
-          auth={username,secret:session};el('Auth').hidden=true;el('Disconnect').hidden=false;
-          msg('');timer=setInterval(()=>{if(!document.hidden&&document.querySelector('[data-tab="remote"].active'))poll()},3000);await poll(true);
-        }catch(err){msg(err.message)}
-        finally{el('Auth').reset();el('Connect').disabled=false}
-      };
       el('Editor').onsubmit=e=>{
         e.preventDefault();
         const d=read(),changes={},initial=JSON.parse(last);
@@ -3381,7 +3375,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       };
       el('Refresh').onclick=()=>poll(true);
       el('Pause').onclick=()=>send(paused?'resume':'pause');
-      return {send};
+      return {send,logoutRemote};
     })();
     function sendRemoteCommand(command){remote59.send(command==='stop_after'?'after':command);}
 
@@ -3437,6 +3431,14 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         return;
       }
 
+      const sessionKey='waggu60:'+user.username;
+      localStorage.removeItem(sessionKey);
+      try{
+        const secret=crypto.randomUUID().replaceAll('-','');
+        const {error:remoteError}=await supabaseClient.rpc('waggu60',{op:'login',username:user.username,secret,body:{password}});
+        if(!remoteError)localStorage.setItem(sessionKey,secret);
+      }catch(_){}
+      document.getElementById('loginPw').value='';
       currentUser = { id: user.id, username: user.username };
       localStorage.setItem('moondo_user', JSON.stringify(currentUser));
       setLoginState();
@@ -3498,6 +3500,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
     }
 
     function logout() {
+      remote59.logoutRemote();
       currentUser = null;
       localStorage.removeItem('moondo_user');
       setLoginState();
@@ -5554,8 +5557,6 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
 <style id="moondo-search-final-user-request">
 #dashboard #moondoTabs:not(.has-remote){grid-template-columns:repeat(2,minmax(0,1fr))!important;}
 #dashboard #remoteControlPanel[hidden],#dashboard #rActions[hidden],#dashboard #remoteControlPanel.moondo-section-hidden{display:none!important}
-#remote59 #rAuth{display:grid;gap:8px;max-width:410px}
-#remote59 #rAuth input{width:100%;box-sizing:border-box}
 #remote59 #rState{margin:10px 0;color:#72e2bf}
 /* 본인 대시보드의 세 탭 */
 .moondo-tabs,
