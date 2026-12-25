@@ -3288,7 +3288,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         clear();
         if(!own())return;
         const secret=localStorage.getItem('waggu60:'+currentUser.username);
-        if(!secret){msg('최초 한 번 대시보드에서 로그아웃 후 다시 로그인하세요.');return}
+        if(!secret){msg(sessionStorage.getItem('remoteLoginError:'+currentUser.username) || '원격 세션이 없습니다. 대시보드에 다시 로그인하세요.');return}
         auth={username:currentUser.username,secret};
         timer=setInterval(()=>{if(!document.hidden&&document.querySelector('[data-tab="remote"].active'))poll()},3000);
         if(document.querySelector('[data-tab="remote"].active'))poll();
@@ -3342,7 +3342,10 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
           const {snapshot:s,online,ack}=await rpc('read');
           if(auth!==id)return;
           const ready=online && s && !s.league;
-          el('State').textContent=!online?'PC 오프라인':!s?'PC 응답 대기':s.league?'리그 모드 · 원격 설정 불가':!s.running?'일반 모드 · 정지':s.paused?'일반 모드 · 일시정지':'일반 모드 · 실행 중';
+          el('State').textContent=!online
+            ? (s?'PC 원격 신호가 15초 이상 도착하지 않았습니다. 자동 재연결 대기 중입니다.'
+                :'PC 원격 신호 대기 중 · 매크로 실행 PC에서 V60 이상으로 직접 로그인했는지 확인하세요.')
+            :!s?'PC 응답 대기':s.league?'리그 모드 · 원격 설정 불가':!s.running?'일반 모드 · 정지':s.paused?'일반 모드 · 일시정지':'일반 모드 · 실행 중';
           el('Actions').hidden=el('Editor').hidden=!ready;
           if(pending && ack?.id===pending.id){
             msg(ack.message||'적용 실패');force=ack.ok;pending=null;
@@ -3354,7 +3357,15 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
           if(force || !base || (!pending && JSON.stringify(read())===last && JSON.stringify(base)!==JSON.stringify(s.settings)))draw(s.settings);
           lock(!!pending);
           el('Pause').disabled=!!pending || !s.running;
-        }catch(e){if(auth===id){clear();msg(e.message)}}
+        }catch(e){
+          if(auth!==id)return;
+          if(/로그인 정보가 변경|승인된 계정|세션 만료/.test(e.message)){
+            clear();msg(e.message);
+          }else{
+            el('State').textContent='연결 지연 · 자동 재시도 중';
+            lock(true);
+          }
+        }
         finally{busy=false}
       }
       function lock(v){
@@ -3432,12 +3443,19 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       }
 
       const sessionKey='waggu60:'+user.username;
-      localStorage.removeItem(sessionKey);
+      const remoteErrorKey='remoteLoginError:'+user.username;
+      sessionStorage.removeItem(remoteErrorKey);
       try{
-        const secret=crypto.randomUUID().replaceAll('-','');
+        const secret=localStorage.getItem(sessionKey) || crypto.randomUUID().replaceAll('-','');
         const {error:remoteError}=await supabaseClient.rpc('waggu60',{op:'login',username:user.username,secret,body:{password}});
-        if(!remoteError)localStorage.setItem(sessionKey,secret);
-      }catch(_){}
+        if(remoteError)throw remoteError;
+        localStorage.setItem(sessionKey,secret);
+      }catch(err){
+        const reason=err.code==='PGRST202'
+          ? '원격 서버 설정이 필요합니다. 관리자에게 V60 SQL 적용을 요청하세요. (PGRST202)'
+          : '원격 연결 실패: '+(err.code || '네트워크 또는 브라우저 저장소 확인');
+        sessionStorage.setItem(remoteErrorKey,reason);
+      }
       document.getElementById('loginPw').value='';
       currentUser = { id: user.id, username: user.username };
       localStorage.setItem('moondo_user', JSON.stringify(currentUser));
