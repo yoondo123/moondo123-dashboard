@@ -7332,8 +7332,12 @@ function todayHonorsMinimum(now = Date.now()) {
   padding:2px 6px;border:1px solid currentColor;border-radius:12px;
   font-size:11px!important;line-height:1.15!important;font-weight:800;
 }
-#dashboard .stat small[data-move="up"]{color:#46efd3!important;background:#15312f;}
-#dashboard .stat small[data-move="down"]{color:#ff8595!important;background:#341e27;}
+#dashboard :is(#todayScoreDelta,#todayRankDelta):is([data-move="up"],[data-move="down"]){
+  font-size:14px!important;font-weight:900!important;
+  -webkit-text-fill-color:currentColor!important;opacity:1!important;
+}
+#dashboard :is(#todayScoreDelta,#todayRankDelta)[data-move="up"]{color:#42ff69!important;background:#092810;}
+#dashboard :is(#todayScoreDelta,#todayRankDelta)[data-move="down"]{color:#ff5252!important;background:#300a0a;}
 #dashboard .stat small[data-move="same"]{color:#b5c4d4!important;background:#20252c;}
 #dashboard .today-score-card #todayScore,
 #dashboard .today-rank-card #todayRank{font-size:22px !important;}
