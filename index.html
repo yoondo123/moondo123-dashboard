@@ -2084,12 +2084,12 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
             <div class="stat compact today-score-card">
               <span class="muted">현재 점수</span>
               <strong id="todayScore">0</strong>
-              <small>실시간 기준</small>
+              <small id="todayScoreDelta" title="직전 경기 점수 변동">실시간 기준</small>
             </div>
             <div class="stat compact today-rank-card">
               <span class="muted">현재 등수</span>
               <strong id="todayRank">-</strong>
-              <small>실시간 기준</small>
+              <small id="todayRankDelta" title="직전 경기 등수 변동">실시간 기준</small>
             </div>
           </div>
         </section>
@@ -2857,10 +2857,11 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       return query.eq('username', username);
     }
 
-    async function loadUserHistory(username, sinceIso) {
+    async function loadUserHistory(username, sinceIso, includeRankObservation = false) {
       let query = supabaseClient
         .from('game_history')
-        .select('username, result, created_at, opponent_nickname, score_change, score_after, rank_after, tier, current_tier')
+        .select('username, result, created_at, opponent_nickname, score_change, score_after, rank_after, tier, current_tier' +
+          (includeRankObservation ? ', match_details' : ''))
         .in('result', ['win', 'draw', 'loss']);
       query = applyCurrentAccountFilter(query, username);
       if (sinceIso) query = query.gte('created_at', sinceIso);
@@ -3759,7 +3760,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       const profile = statsMap[dashboardAccount().username] || {};
 
       const [todayHistoryRes, todaySessionRes, weekHistoryRes, weekSessionRes, liveRes] = await Promise.all([
-        loadUserHistory(dashboardAccount().username, startOfTodayIso()),
+        loadUserHistory(dashboardAccount().username, startOfTodayIso(), true),
         loadUserSessions(dashboardAccount().username, todayDate()),
         loadUserHistory(dashboardAccount().username, weeklyResetIso()),
         loadUserSessions(dashboardAccount().username, weekStart),
@@ -3818,6 +3819,7 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       document.getElementById('todayScore').innerText = meta.score;
       document.getElementById('todayRank').innerText = meta.rank;
       renderTodayWinRate(today, todayHistoryRes.data || []);
+      renderLatestMovement(todayHistoryRes.data?.[0]);
       renderTodayExtremes(todayExtremes);
 
       document.getElementById('weekMatches').innerText = week.matches;
@@ -4243,6 +4245,19 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         if (result.status === 'fulfilled') renderTeamScorerList(target.id, aggregateTeamScorers(result.value, index === 0 ? Infinity : 5));
         else target.innerHTML = '<div class="team-scorer-empty">득점 기록을 불러오지 못했습니다.</div>';
       });
+    }
+
+    function renderLatestMovement(row) {
+      const score = String(row?.score_change ?? '').trim();
+      const points = /^[+-]?\d+$/.test(score) ? Number(score) : null;
+      const rank = recentRankMovement(row);
+      function paint(id, value, label) {
+        const el = document.getElementById(id);
+        el.textContent = value === null ? '실시간 기준' : label;
+        el.dataset.move = value === null ? '' : value > 0 ? 'up' : value < 0 ? 'down' : 'same';
+      }
+      paint('todayScoreDelta', points, (points > 0 ? '+' : points === 0 ? '±' : '') + points + '점');
+      paint('todayRankDelta', rank.value, rank.label);
     }
 
     function gameRankAfter(row) {
@@ -7312,6 +7327,14 @@ function todayHonorsMinimum(now = Date.now()) {
 #dashboard .today-peak-hidden{display:none !important;}
 #dashboard .today-score-card,
 #dashboard .today-rank-card{justify-content:center !important;}
+#dashboard .stat small[data-move]:not([data-move=""]){
+  align-self:flex-start;width:fit-content;max-width:100%;box-sizing:border-box;
+  padding:2px 6px;border:1px solid currentColor;border-radius:12px;
+  font-size:11px!important;line-height:1.15!important;font-weight:800;
+}
+#dashboard .stat small[data-move="up"]{color:#46efd3!important;background:#15312f;}
+#dashboard .stat small[data-move="down"]{color:#ff8595!important;background:#341e27;}
+#dashboard .stat small[data-move="same"]{color:#b5c4d4!important;background:#20252c;}
 #dashboard .today-score-card #todayScore,
 #dashboard .today-rank-card #todayRank{font-size:22px !important;}
 
