@@ -2067,15 +2067,15 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         <section class="dashboard-live-block">
           <h2>실시간 경기</h2>
           <div class="panel dashboard-live-panel">
-            <p id="liveState" class="muted" style="margin-bottom:12px;"></p>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap">
+              <p id="liveState" class="muted" style="margin-bottom:12px;"></p>
+              <span id="liveOpponentMeta" style="margin-left:auto;font-size:12px;font-weight:800;color:#67ead0;white-space:nowrap" hidden></span>
+            </div>
             <div class="live-card">
               <div class="live-name" id="liveUsername">-</div>
               <div class="live-score" id="liveScore">-</div>
               <div class="live-score" id="liveOppScore">-</div>
-              <div class="live-name" style="display:flex;flex-direction:column;align-items:flex-start;gap:3px">
-                <span id="liveOpponentMeta" style="font-size:11px;color:#67ead0;line-height:1.25" hidden></span>
-                <span id="liveOpponent">상대 OCR 대기</span>
-              </div>
+              <div class="live-name" id="liveOpponent">상대 OCR 대기</div>
               <div class="live-time" id="liveTime">시간 OCR 대기</div>
             </div>
             <div id="liveGoals" aria-live="polite"></div>
