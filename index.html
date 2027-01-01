@@ -2072,7 +2072,10 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
               <div class="live-name" id="liveUsername">-</div>
               <div class="live-score" id="liveScore">-</div>
               <div class="live-score" id="liveOppScore">-</div>
-              <div class="live-name" id="liveOpponent">상대 OCR 대기</div>
+              <div class="live-name" style="display:flex;flex-direction:column;align-items:flex-start;gap:3px">
+                <span id="liveOpponentMeta" style="font-size:11px;color:#67ead0;line-height:1.25" hidden></span>
+                <span id="liveOpponent">상대 OCR 대기</span>
+              </div>
               <div class="live-time" id="liveTime">시간 OCR 대기</div>
             </div>
             <div id="liveGoals" aria-live="polite"></div>
@@ -3645,6 +3648,9 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
         .limit(1);
 
       const state = document.getElementById('liveState');
+      const meta = document.getElementById('liveOpponentMeta');
+      meta.hidden = true;
+      meta.textContent = '';
       if (error) {
         document.getElementById('liveGoals').replaceChildren();
         state.innerText = '실시간 데이터 오류: ' + error.message;
@@ -3657,9 +3663,18 @@ h2::before { background: linear-gradient(180deg,#6A5A82,#8FA592) !important; box
       }
 
       const live = data[0];
+      let timeline = live.match_timeline;
+      if (typeof timeline === 'string') {
+        try { timeline = JSON.parse(timeline); } catch { timeline = null; }
+      }
+      const lobby = timeline?.[0]?.opponent_lobby;
+      if (lobby && [lobby.rank, lobby.score].every(n => Number.isInteger(n) && n > 0 && n < 99999)) {
+        meta.textContent = lobby.rank + '위 · ' + lobby.score.toLocaleString('ko-KR') + '점';
+        meta.hidden = false;
+      }
       renderLiveGoals(live.match_timeline);
       const [leftScore, rightScore] = liveDisplayScores(live);
-      const opponent = live.ingame_opponent_nickname || live.opponent_nickname || '상대 OCR 대기';
+      const opponent = lobby?.name || live.ingame_opponent_nickname || live.opponent_nickname || '상대 OCR 대기';
       const matchTime = live.ingame_match_time || '시간 OCR 대기';
 
       const hasMatchData = leftScore !== '-' || rightScore !== '-' || opponent !== '상대 OCR 대기' || matchTime !== '시간 OCR 대기';
